@@ -8,9 +8,15 @@ export default function TaskList() {
 
   useEffect(() => {
     async function loadTasks() {
-      const res = await api.get("/tasks");
-      setTasks(await res.json());
-      setLoading(false);
+      try {
+        const res = await api.get("/tasks");
+        const data = await res.json();
+        setTasks(Array.isArray(data) ? data : []);
+      } catch {
+        setTasks([]);
+      } finally {
+        setLoading(false);
+      }
     }
     loadTasks();
   }, []);

@@ -1,18 +1,27 @@
 const BASE_URL = "http://localhost:4000";
 
-function authHeaders() {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
+function clearSession() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
 }
 
-function request(path, options = {}) {
-  return fetch(`${BASE_URL}${path}`, {
+async function request(path, options = {}) {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders(),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+
+  if (response.status === 401 && token) {
+    clearSession();
+    window.location.assign("/");
+  }
+
+  return response;
 }
 
 const api = {
